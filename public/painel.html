@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121113" media="(prefers-color-scheme: dark)">
+<title>Painel de posts</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121113);--soft:light-dark(#f4f2f3,#1f1d20);--line:light-dark(#e4e0e2,#343036);--ink:light-dark(#161414,#f6f3f4);--mute:light-dark(#645d61,#aca4a9);--pink:light-dark(#d81b6a,#ff7db3);--act:light-dark(#161414,#f6f3f4);--onact:light-dark(#fff,#161414);--bad:light-dark(#b3261e,#ff9a92);--badbg:light-dark(#fdeceb,#3a1b19)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:0 18px;font-weight:650;background:var(--soft);cursor:pointer}
+button:disabled{opacity:.5}
+button.main{background:var(--act);color:var(--onact)}
+button.txt{background:none;padding:0 8px;min-height:44px;font-weight:600;color:var(--mute)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 16px 0;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:auto}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}
+nav{display:flex;gap:20px;max-width:560px;margin:auto}
+nav button{background:none;border-radius:0;padding:0 0 2px;color:var(--mute);border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--pink)}
+main{max-width:592px;margin:auto;padding:16px}
+article{padding-bottom:28px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+article:last-child{border:0}
+.quem{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:10px}
+.quem b{font-size:17px}
+.quem span{color:var(--mute);font-size:14px;text-align:right}
+.midia{position:relative;margin-inline:-16px}
+.fotos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:16px;scrollbar-width:none}
+.fotos::-webkit-scrollbar{display:none}
+.fotos img,.midia video{display:block;height:min(62vh,560px);aspect-ratio:9/16;border-radius:16px;object-fit:cover;background:var(--soft);scroll-snap-align:center;scroll-margin-inline:16px;flex:none}
+.midia video{margin:auto;object-fit:contain;background:#000}
+.conta{position:absolute;left:28px;top:12px;background:#000b;color:#fff;border-radius:20px;padding:3px 11px;font-size:14px}
+.semmidia{background:var(--soft);border-radius:14px;padding:16px;color:var(--mute);font-size:15px}
+.leg{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 8px}
+.marcas{color:var(--mute);font-size:14px;margin:0 0 14px}
+.acoes{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.acoes.um{grid-template-columns:1fr}
+.linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;justify-content:center}
+.aviso{background:var(--badbg);color:var(--bad);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:15px;overflow-wrap:anywhere}
+.aviso b{display:block}
+.estado{font-weight:650}
+.estado.erro{color:var(--bad)}
+.vazio{text-align:center;padding:18vh 12px;color:var(--mute)}
+.vazio h2{color:var(--ink);font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+form{display:grid;gap:14px;margin-top:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:16px;font-weight:400;min-height:48px}
+textarea{min-height:150px;resize:vertical}
+#aviso{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:auto;background:var(--act);color:var(--onact);border-radius:16px;padding:8px 8px 8px 18px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:3}
+#aviso button{background:none;color:inherit;text-decoration:underline;min-height:44px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Posts</h1><button class="txt" id="atualizar">Atualizar</button></div>
+  <nav role="tablist" id="abas" hidden>
+    <button role="tab" data-aba="aprovar">Aprovar</button>
+    <button role="tab" data-aba="agendados">Agendados</button>
+    <button role="tab" data-aba="historico">Histórico</button>
+  </nav>
+</header>
+<main id="lista" aria-live="polite"><p class="vazio">Carregando os posts…</p></main>
+<div id="aviso" role="status" hidden><span></span><button hidden>Desfazer</button></div>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, props = {}, ...filhos) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in n ? n[k] = v : n.setAttribute(k, v);
+  n.append(...filhos.filter((f) => f !== null && f !== undefined && f !== false));
+  return n;
+};
+const guarda = { ler: () => { try { return localStorage.getItem('painel') || ''; } catch { return ''; } }, por: (v) => { try { v ? localStorage.setItem('painel', v) : localStorage.removeItem('painel'); } catch {} } };
+function chaveDaUrl() {
+  const c = location.hash.slice(1);
+  if (c.length < 40) return '';
+  guarda.por(c);
+  history.replaceState(null, '', location.pathname);
+  return c;
+}
+let chave = chaveDaUrl() || guarda.ler();
+let dados = { posts: [], contas: [] }, aba = 'aprovar', editando = null, relogio, ocupado = false;
+
+async function api(corpo) {
+  let r;
+  try {
+    r = await fetch('/painel/api', { method: corpo ? 'POST' : 'GET', cache: 'no-store', headers: { 'x-painel': chave, ...(corpo && { 'Content-Type': 'application/json' }) }, body: corpo && JSON.stringify(corpo) });
+  } catch { throw new Error('Sem conexão. Tente de novo.'); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { const e = new Error('acesso negado'); e.negado = true; throw e; }
+  if (!r.ok) throw new Error(j.erro ? j.erro[0].toUpperCase() + j.erro.slice(1) + '.' : 'O painel não respondeu. Tente de novo.');
+  return j;
+}
+
+function avisar(msg, desfazer) {
+  clearTimeout(relogio);
+  const a = $('#aviso'), b = $('button', a);
+  $('span', a).textContent = msg;
+  b.hidden = !desfazer; b.onclick = desfazer || null;
+  a.hidden = false;
+  relogio = setTimeout(() => { a.hidden = true; }, desfazer ? 8000 : 5000);
+}
+
+const partes = (d, fuso) => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: fuso, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((p) => [p.type, p.value]));
+const local = (d, fuso) => { const p = partes(d, fuso); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`; };
+function doLocal(txt, fuso) {
+  const alvo = Date.parse(txt + 'Z');
+  let t = alvo;
+  for (let i = 0; i < 3; i++) t += alvo - Date.parse(local(new Date(t), fuso) + 'Z');
+  return new Date(t);
+}
+function quando(iso, fuso) {
+  const d = new Date(iso), dia = (x) => local(x, fuso).slice(0, 10), agora = Date.now();
+  const hora = local(d, fuso).slice(11);
+  const nome = dia(d) === dia(new Date(agora)) ? 'hoje' : dia(d) === dia(new Date(agora + 864e5)) ? 'amanhã' : dia(d) === dia(new Date(agora - 864e5)) ? 'ontem' : new Intl.DateTimeFormat('pt-BR', { timeZone: fuso, weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+  return `${nome}, ${hora}`;
+}
+const cidade = (fuso) => ({ 'Europe/Rome': 'Roma', 'America/Sao_Paulo': 'Brasília' })[fuso] || fuso.split('/').pop().replace(/_/g, ' ');
+const passou = (p) => new Date(p.horario) < Date.now();
+const arquivo = (c) => '/midia/' + c.split('/').map(encodeURIComponent).join('/');
+
+const motivos = [
+  [/url_ownership_unverified/, 'O TikTok não reconheceu o site de onde vêm as fotos.'],
+  [/rate_limit|spam_risk|too_many/, 'O TikTok recusou por excesso de posts nesta conta.'],
+  [/access_token|scope_not|não tem \w+ conectado|refresh/i, 'A conta precisa ser conectada de novo.'],
+  [/picture_size|file_format|frame_rate|duration/, 'O TikTok não aceitou o formato do arquivo.'],
+  [/parei de acompanhar/, 'Não consegui confirmar se saiu. Confira no TikTok antes de tentar de novo.'],
+];
+const explicar = (erro) => (motivos.find(([r]) => r.test(erro)) || [0, erro])[1];
+
+function midia(p) {
+  if (p.arquivo_apagado) return el('div', { className: 'semmidia' }, 'As imagens deste post já foram apagadas para liberar espaço.');
+  const caixa = el('div', { className: 'midia' });
+  if (p.tipo === 'video') {
+    const v = el('video', { controls: true, preload: 'metadata', src: arquivo(p.video_path) + '#t=0.1' });
+    v.setAttribute('playsinline', '');
+    if (p.capa_path) v.poster = arquivo(p.capa_path);
+    caixa.append(v);
+    return caixa;
+  }
+  const tira = el('div', { className: 'fotos', tabIndex: 0 }, ...p.fotos.map((f, i) => el('img', { src: arquivo(f), alt: `Foto ${i + 1} de ${p.fotos.length}`, loading: i > 1 ? 'lazy' : 'eager' })));
+  tira.setAttribute('aria-label', 'Fotos do carrossel');
+  const n = el('span', { className: 'conta' }, `1 de ${p.fotos.length}`);
+  tira.addEventListener('scroll', () => {
+    const meio = tira.scrollLeft + tira.clientWidth / 2;
+    let i = 0, menor = Infinity;
+    [...tira.children].forEach((c, k) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - meio); if (d < menor) { menor = d; i = k; } });
+    if (tira.scrollLeft + tira.clientWidth >= tira.scrollWidth - 4) i = p.fotos.length - 1;
+    n.textContent = `${i + 1} de ${p.fotos.length}`;
+  }, { passive: true });
+  caixa.append(tira, n);
+  return caixa;
+}
+
+async function agir(p, corpo, msg, desfazer) {
+  if (ocupado) return;
+  ocupado = true;
+  document.querySelectorAll('main button').forEach((b) => { b.disabled = true; });
+  let falha;
+  try { await api({ id: p.id, ...corpo }); editando = null; } catch (e) { falha = e; }
+  ocupado = false;
+  await carregar(true);
+  falha ? !falha.negado && avisar(falha.message) : avisar(msg, desfazer && (() => agir(p, { acao: 'voltar' }, 'Voltou para Aprovar')));
+}
+
+function formulario(p) {
+  const fuso = p.apps.fuso;
+  const leg = el('textarea', { id: 'legenda', value: p.legenda, maxLength: p.tipo === 'fotos' ? 4000 : 2200, required: true });
+  const hora = el('input', { id: 'horario', type: 'datetime-local', value: local(new Date(passou(p) ? Date.now() + 36e5 : p.horario), fuso), required: true });
+  const f = el('form', {}, el('label', {}, 'Legenda', leg), el('label', {}, `Horário (${cidade(fuso)})`, hora),
+    el('div', { className: 'acoes' }, el('button', { type: 'button', onclick: () => { editando = null; desenhar(); } }, 'Cancelar'), el('button', { type: 'submit', className: 'main' }, 'Salvar')));
+  f.onsubmit = (ev) => { ev.preventDefault(); agir(p, { acao: 'editar', legenda: leg.value, horario: doLocal(hora.value, fuso).toISOString() }, 'Alterações salvas'); };
+  return f;
+}
+
+function cartao(p) {
+  const fuso = p.apps.fuso, conta = dados.contas.find((c) => c.app_id === p.app_id);
+  const erros = p.envios.filter((e) => e.erro && e.status !== 'postado');
+  const saindo = p.status === 'aprovado' && p.envios.some((e) => e.status === 'processando');
+  const a = el('article', { id: 'p-' + p.id }, el('div', { className: 'quem' }, el('b', {}, p.apps.nome), el('span', {}, `${quando(p.horario, fuso)} (${cidade(fuso)})`)), midia(p));
+  if (editando === p.id) { a.append(formulario(p)); return a; }
+  a.append(el('p', { className: 'leg' }, p.legenda));
+  const marcas = [p.tipo === 'fotos' ? `Carrossel de ${p.fotos.length} fotos` : 'Vídeo', conta ? `conta ${conta.nome}` : 'sem conta conectada', p.ia && 'com rótulo de IA', p.privado && 'privado, só você vê'].filter(Boolean);
+  a.append(el('p', { className: 'marcas' }, marcas.join(' · ')));
+  const editar = el('button', { className: 'txt', onclick: () => { editando = p.id; desenhar(); } }, 'Editar legenda ou horário');
+  if (erros.length) a.append(el('div', { className: 'aviso' }, el('b', {}, p.status === 'aprovado' ? 'Deu erro, vou tentar de novo' : 'Não foi publicado'), erros.map((e) => explicar(e.erro)).join(' ').slice(0, 300)));
+  if (p.status === 'aguardando') {
+    const tarde = passou(p);
+    if (tarde) a.append(el('div', { className: 'aviso' }, 'O horário já passou. Mude o horário ou poste agora.'));
+    a.append(el('div', { className: 'acoes' },
+      el('button', { onclick: () => agir(p, { acao: 'recusar' }, 'Post recusado', true) }, 'Recusar'),
+      tarde ? el('button', { className: 'main', onclick: () => agir(p, { acao: 'aprovar', agora: true }, 'Aprovado. Sai em até 5 minutos') }, 'Postar agora')
+        : el('button', { className: 'main', onclick: () => agir(p, { acao: 'aprovar' }, 'Post aprovado', true) }, 'Aprovar')), el('div', { className: 'linha' }, editar));
+  } else if (p.status === 'aprovado') {
+    if (saindo) a.append(el('p', { className: 'estado' }, 'O TikTok está processando este post.'));
+    else a.append(el('div', { className: 'linha' }, editar, el('button', { className: 'txt', onclick: () => agir(p, { acao: 'voltar' }, 'Voltou para Aprovar') }, 'Tirar da agenda')));
+  } else {
+    const nomes = { postado: 'Publicado', parcial: 'Publicado só em parte', erro: 'Não foi publicado', recusado: 'Recusado' };
+    if (p.status !== 'erro') a.append(el('p', { className: 'estado' }, nomes[p.status]));
+    if (!p.arquivo_apagado && ['erro', 'parcial'].includes(p.status)) a.append(el('div', { className: 'acoes um' }, el('button', { className: 'main', onclick: () => agir(p, { acao: 'repetir' }, 'De volta à fila. Sai em até 5 minutos') }, 'Tentar de novo')));
+    if (!p.arquivo_apagado && p.status === 'recusado') a.append(el('div', { className: 'linha' }, el('button', { className: 'txt', onclick: () => agir(p, { acao: 'voltar' }, 'Voltou para Aprovar') }, 'Voltar para Aprovar')));
+  }
+  return a;
+}
+
+function desenhar() {
+  const grupos = { aprovar: dados.posts.filter((p) => p.status === 'aguardando'), agendados: dados.posts.filter((p) => p.status === 'aprovado'), historico: dados.posts.filter((p) => !['aguardando', 'aprovado'].includes(p.status)) };
+  const falhas = grupos.historico.filter((p) => ['erro', 'parcial'].includes(p.status) && !p.arquivo_apagado);
+  $('#abas').hidden = false;
+  document.querySelectorAll('#abas button').forEach((b) => {
+    const k = b.dataset.aba, n = grupos[k].length;
+    b.setAttribute('aria-selected', k === aba);
+    b.textContent = { aprovar: 'Aprovar', agendados: 'Agendados', historico: 'Histórico' }[k] + (n && k !== 'historico' ? ` ${n}` : '');
+  });
+  const vazios = { aprovar: ['Tudo aprovado', 'Os próximos posts aparecem aqui.'], agendados: ['Nada agendado', 'Os posts que você aprovar aparecem aqui.'], historico: ['Nada nos últimos 14 dias', 'Os posts publicados e recusados aparecem aqui.'] };
+  const lista = $('#lista');
+  lista.replaceChildren();
+  if (falhas.length && aba !== 'historico') lista.append(el('div', { className: 'aviso' }, el('b', {}, falhas.length === 1 ? '1 post não foi publicado' : `${falhas.length} posts não foram publicados`), el('button', { className: 'txt', style: 'color:inherit;padding:0;text-decoration:underline', onclick: () => trocar('historico') }, 'Ver o que houve')));
+  if (grupos[aba].length) lista.append(...grupos[aba].map(cartao));
+  else lista.append(el('div', { className: 'vazio' }, el('h2', {}, vazios[aba][0]), vazios[aba][1]));
+}
+
+function trocar(k) { aba = k; editando = null; desenhar(); scrollTo(0, 0); }
+
+function entrar(negado) {
+  $('#abas').hidden = true;
+  const campo = el('input', { id: 'link', type: 'url', autocomplete: 'off', placeholder: 'https://…', required: true });
+  const f = el('form', {}, el('label', {}, 'Link de acesso', campo), el('button', { className: 'main', type: 'submit' }, 'Entrar'));
+  f.onsubmit = (ev) => { ev.preventDefault(); chave = campo.value.trim().split('#').pop(); guarda.por(chave); carregar(); };
+  $('#lista').replaceChildren(el('h2', {}, negado ? 'Este link não vale mais' : 'Abra pelo seu link de acesso'), el('p', {}, negado ? 'Peça um link novo e cole aqui.' : 'Cole aqui o link que você recebeu para este aparelho.'), f);
+}
+
+async function carregar(quieto) {
+  if (!chave) return entrar(false);
+  const botao = $('#atualizar');
+  botao.disabled = true;
+  try { dados = await api(); if (!(quieto === 'fundo' && editando)) desenhar(); }
+  catch (e) {
+    if (e.negado) { chave = ''; guarda.por(''); entrar(true); }
+    else if (quieto) avisar(e.message);
+    else $('#lista').replaceChildren(el('div', { className: 'vazio' }, el('h2', {}, 'Não consegui carregar'), e.message));
+  }
+  botao.disabled = false;
+}
+
+$('#abas').onclick = (ev) => { const b = ev.target.closest('button'); if (b) trocar(b.dataset.aba); };
+$('#atualizar').onclick = () => carregar(true);
+addEventListener('hashchange', () => { const c = chaveDaUrl(); if (c) { chave = c; carregar(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && chave && !editando && !ocupado) carregar('fundo'); });
+carregar();
+}
+</script>
+</body>
+</html>
