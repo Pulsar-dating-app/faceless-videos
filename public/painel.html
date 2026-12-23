@@ -7,6 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121113" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Posts">
+<link rel="manifest" href="/painel.webmanifest">
+<link rel="apple-touch-icon" href="/painel-icone.png">
 <title>Painel de posts</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121113);--soft:light-dark(#f4f2f3,#1f1d20);--line:light-dark(#e4e0e2,#343036);--ink:light-dark(#161414,#f6f3f4);--mute:light-dark(#645d61,#aca4a9);--pink:light-dark(#d81b6a,#ff7db3);--act:light-dark(#161414,#f6f3f4);--onact:light-dark(#fff,#161414);--bad:light-dark(#b3261e,#ff9a92);--badbg:light-dark(#fdeceb,#3a1b19)}
@@ -46,6 +49,12 @@ article:last-child{border:0}
 .linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;justify-content:center}
 .aviso{background:var(--badbg);color:var(--bad);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:15px;overflow-wrap:anywhere}
 .aviso b{display:block}
+.avisos{background:var(--soft);border-radius:14px;padding:14px;margin-bottom:20px;font-size:15px}
+.avisos b{display:block;font-size:16px}
+.avisos p{margin:4px 0 12px}
+.avisos ol{margin:4px 0 12px;padding-left:20px}
+.avisos button.main{width:100%}
+.rodape{text-align:center}
 .estado{font-weight:650}
 .estado.erro{color:var(--bad)}
 .vazio{text-align:center;padding:18vh 12px;color:var(--mute)}
@@ -223,9 +232,78 @@ function desenhar() {
   const vazios = { aprovar: ['Tudo aprovado', 'Os próximos posts aparecem aqui.'], agendados: ['Nada agendado', 'Os posts que você aprovar aparecem aqui.'], historico: ['Nada nos últimos 14 dias', 'Os posts publicados e recusados aparecem aqui.'] };
   const lista = $('#lista');
   lista.replaceChildren();
+  const caixa = caixaDeAvisos();
+  if (caixa) lista.append(caixa);
   if (falhas.length && aba !== 'historico') lista.append(el('div', { className: 'aviso' }, el('b', {}, falhas.length === 1 ? '1 post não foi publicado' : `${falhas.length} posts não foram publicados`), el('button', { className: 'txt', style: 'color:inherit;padding:0;text-decoration:underline', onclick: () => trocar('historico') }, 'Ver o que houve')));
   if (grupos[aba].length) lista.append(...grupos[aba].map(cartao));
   else lista.append(el('div', { className: 'vazio' }, el('h2', {}, vazios[aba][0]), vazios[aba][1]));
+  if (avisos.estado === 'ligado') lista.append(el('p', { className: 'rodape' }, el('button', { className: 'txt', onclick: desligarAvisos }, 'Desligar avisos neste aparelho')));
+}
+
+const avisos = { estado: 'indisponivel', reg: null };
+const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const bytes = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const dadosDe = (i) => { const j = i.toJSON(); return { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }; };
+
+async function verAvisos() {
+  if (iphone && !instalado) avisos.estado = 'instalar';
+  else if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) avisos.estado = 'indisponivel';
+  else {
+    try {
+      await navigator.serviceWorker.register('/painel-sw.js', { scope: '/painel' });
+      avisos.reg = await navigator.serviceWorker.ready;
+      const i = await avisos.reg.pushManager.getSubscription();
+      avisos.estado = Notification.permission === 'denied' ? 'negado' : i && Notification.permission === 'granted' ? 'ligado' : 'desligado';
+      if (avisos.estado === 'ligado') await api({ acao: 'avisos_ligar', ...dadosDe(i) });
+    } catch { if (avisos.estado !== 'ligado') avisos.estado = 'indisponivel'; }
+  }
+  if (!editando && !ocupado && !$('#abas').hidden) desenhar();
+}
+
+async function ligarAvisos(ev) {
+  const b = ev.currentTarget;
+  b.disabled = true;
+  b.textContent = 'Ligando…';
+  try {
+    const permissao = await Notification.requestPermission();
+    if (permissao === 'denied') avisos.estado = 'negado';
+    if (permissao === 'granted') {
+      const { chave: publica } = await api({ acao: 'avisos_chave' });
+      for (let vez = 1; ; vez++) {
+        const i = await avisos.reg.pushManager.getSubscription() || await Promise.race([avisos.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(publica) }), new Promise((_, nao) => setTimeout(() => nao(new Error('O serviço de avisos não respondeu. Tente de novo.')), 60000))]);
+        try { await api({ acao: 'avisos_ligar', teste: true, ...dadosDe(i) }); break; }
+        catch (e) { await i.unsubscribe(); if (vez === 3 || e.negado) throw e; await new Promise((ok) => setTimeout(ok, 3000)); }
+      }
+      avisos.estado = 'ligado';
+      avisar('Avisos ligados. Enviei um de teste');
+    }
+  } catch (e) { avisar(e.name === 'Error' ? e.message : 'Não consegui ligar os avisos neste navegador.'); }
+  desenhar();
+}
+
+async function desligarAvisos() {
+  try {
+    const i = await avisos.reg.pushManager.getSubscription();
+    if (i) { await api({ acao: 'avisos_desligar', endpoint: i.endpoint }); await i.unsubscribe(); }
+    avisos.estado = 'desligado';
+    avisar('Avisos desligados');
+  } catch (e) { avisar(e.message); }
+  desenhar();
+}
+
+async function copiarLink() {
+  try { await navigator.clipboard.writeText(`${location.origin}/painel#${chave}`); avisar('Link copiado. Não repasse'); }
+  catch { avisar('Não consegui copiar. Use o link que você recebeu.'); }
+}
+
+function caixaDeAvisos() {
+  if (avisos.estado === 'desligado') return el('div', { className: 'avisos' }, el('b', {}, 'Receba um aviso se algo falhar'), el('p', {}, 'Só quando um post não sair ou faltar post para amanhã.'), el('button', { className: 'main', onclick: ligarAvisos }, 'Ligar avisos'));
+  if (avisos.estado === 'negado') return el('div', { className: 'avisos' }, el('b', {}, 'Os avisos estão bloqueados'), 'Libere as notificações deste site nos ajustes do celular.');
+  if (avisos.estado === 'instalar') return el('div', { className: 'avisos' }, el('b', {}, 'Receba um aviso se algo falhar'), el('p', {}, 'No iPhone, o painel precisa estar na Tela de Início:'),
+    el('ol', {}, el('li', {}, 'Toque em Copiar link, aqui embaixo.'), el('li', {}, 'No Safari, toque em Compartilhar e em Adicionar à Tela de Início.'), el('li', {}, 'Abra o painel pelo ícone novo. Se ele pedir, cole o link.'), el('li', {}, 'Toque em Ligar avisos.')),
+    el('button', { className: 'main', onclick: copiarLink }, 'Copiar link'));
+  return null;
 }
 
 function trocar(k) { aba = k; editando = null; desenhar(); scrollTo(0, 0); }
@@ -242,7 +320,7 @@ async function carregar(quieto) {
   if (!chave) return entrar(false);
   const botao = $('#atualizar');
   botao.disabled = true;
-  try { dados = await api(); if (!(quieto === 'fundo' && editando)) desenhar(); }
+  try { dados = await api(); if (!(quieto === 'fundo' && editando)) desenhar(); if (!quieto) verAvisos(); }
   catch (e) {
     if (e.negado) { chave = ''; guarda.por(''); entrar(true); }
     else if (quieto) avisar(e.message);

@@ -1,0 +1,10 @@
+{
+  "name": "Painel de posts",
+  "short_name": "Posts",
+  "lang": "pt-BR",
+  "display": "standalone",
+  "scope": "/painel",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "/painel-icone.png", "sizes": "512x512", "type": "image/png" }]
+}
