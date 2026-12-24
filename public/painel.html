@@ -187,6 +187,9 @@ h1:focus,h1:focus-visible{outline:0}
 .perfil .frase{font-size:16px;text-wrap:pretty}
 .avisos{margin-top:24px}
 .abas button{white-space:nowrap}
+.abas.duas{grid-template-columns:1fr 1fr;position:static;margin-bottom:16px}
+.abas button[aria-pressed=true]{background:light-dark(#fff,#4a515e);color:var(--ink)}
+.time{display:flex;align-items:center;justify-content:center;gap:10px}
 @media (max-width:350px){.abas button{font-size:14px;letter-spacing:-.01em}.topo h1{font-size:30px}}
 </style>
 </head>
@@ -212,7 +215,7 @@ function chaveDaUrl() {
   return c;
 }
 let chave = chaveDaUrl() || guarda.ler();
-let dados = { posts: [], contas: [], perfis: [], tarefas: [] }, aba = 'aprovar', editando = null, relogio, ocupado = false, pronto = false, tela = { nome: 'contas' };
+let dados = { posts: [], contas: [], perfis: [], tarefas: [], pessoas: [] }, aba = 'aprovar', editando = null, relogio, ocupado = false, pronto = false, tela = { nome: 'contas' }, convite = null;
 
 async function api(corpo) {
   let r;
@@ -411,6 +414,17 @@ const icone = (n) => { const s = document.createElementNS('http://www.w3.org/200
 const FASES = [['criar', 'Criar'], ['aquecer', 'Aquecer'], ['conectar', 'Conectar'], ['primeiros', 'Primeiros posts'], ['automatico', 'No automático']];
 const nomeDaFase = (f) => FASES.find(([k]) => k === f)[1];
 const indice = (f) => FASES.findIndex(([k]) => k === f);
+const escopo = { ler: () => { try { return localStorage.getItem('painel-ver') || 'minhas'; } catch { return 'minhas'; } }, por: (v) => { try { localStorage.setItem('painel-ver', v); } catch {} } };
+const temTime = () => dados.pessoas.length > 1;
+const vendoTodas = () => temTime() && escopo.ler() === 'todas';
+const minha = (p) => !temTime() || p?.dono === dados.eu;
+const perfisVistos = () => dados.perfis.filter((p) => vendoTodas() || minha(p));
+const postsVistos = () => dados.posts.filter((p) => vendoTodas() || minha(perfilDe(p.app_id)));
+const donoDe = (p) => (p.dono === dados.eu ? 'você' : p.dono || 'sem dono');
+function filtro() {
+  if (!temTime()) return null;
+  return el('div', { className: 'abas duas', role: 'group', 'aria-label': 'Quais contas mostrar' }, ...[['minhas', 'Minhas'], ['todas', 'Todas do time']].map(([k, n]) => el('button', { 'aria-pressed': String((k === 'todas') === vendoTodas()), onclick: () => { escopo.por(k); editando = null; desenhar(); } }, n)));
+}
 const perfilDe = (id) => dados.perfis.find((p) => p.app_id === id);
 const matizDe = (id) => perfilDe(id)?.matiz ?? 265;
 const cores = (m) => `--m:${m};--k:${{ 355: 0.21, 155: 0.13, 265: 0.21, 55: 0.13, 215: 0.11, 310: 0.21 }[m] || 0.16}`;
@@ -521,7 +535,7 @@ function frase(p) {
 
 function cartaoDaConta(p) {
   const b = el('button', { className: 'perfil', style: cores(p.matiz), onclick: () => irConta(p.app_id) },
-    el('div', { className: 'cab' }, selo(p.app_id, p.apps.nome), el('div', {}, el('h2', {}, p.apps.nome), el('span', {}, nomeDaFase(p.fase))), icone('seta')), semana(p), frase(p));
+    el('div', { className: 'cab' }, selo(p.app_id, p.apps.nome), el('div', {}, el('h2', {}, p.apps.nome), el('span', {}, vendoTodas() ? `${nomeDaFase(p.fase)}, de ${donoDe(p)}` : nomeDaFase(p.fase))), icone('seta')), semana(p), frase(p));
   b.dataset.conta = p.app_id;
   return b;
 }
@@ -531,11 +545,12 @@ function topo(titulo) {
 }
 
 function telaContas() {
-  const vez = dados.perfis.flatMap(suaVez), r = [];
-  r.push(topo(vez.length ? `${plural(vez.length, 'coisa espera', 'coisas esperam')} por você` : dados.perfis.length ? 'Nada para você fazer agora' : 'Suas contas'));
+  const vistos = perfisVistos(), vez = dados.perfis.filter(minha).flatMap(suaVez), r = [];
+  r.push(topo(vez.length ? `${plural(vez.length, 'coisa espera', 'coisas esperam')} por você` : vistos.length ? 'Nada para você fazer agora' : 'Comece pela sua primeira conta'));
   const caixa = caixaDeAvisos();
   if (vez.length) r.push(el('ul', { className: 'vez' }, ...vez.map(linhaFazer)));
-  r.push(...dados.perfis.map(cartaoDaConta), el('button', { className: 'nova', onclick: () => ir({ nome: 'nova' }) }, icone('mais'), 'Nova conta'));
+  r.push(filtro() || '', ...vistos.map(cartaoDaConta), el('button', { className: 'nova', onclick: () => ir({ nome: 'nova' }) }, icone('mais'), 'Nova conta'));
+  r.push(el('button', { className: 'larga time', onclick: () => ir({ nome: 'time' }) }, icone('contas'), temTime() ? `Time, ${dados.pessoas.length} pessoas` : 'Convidar alguém do time'));
   if (caixa) r.push(caixa);
   if (avisos.estado === 'ligado') r.push(el('p', { className: 'rodape' }, el('button', { className: 'txt', onclick: desligarAvisos }, 'Desligar avisos neste aparelho')));
   return r;
@@ -558,7 +573,7 @@ function telaConta(p) {
   if (i >= 2 && (conectada(p.app_id) || daConta(p.app_id).length)) r.push(parte('Próximos dias', '', el('div', { className: 'agenda' }, ...dias(p, 7).flatMap((d) => (d.posts.length ? d.posts : [null]).map((x) => vaga(p, d, x))))));
   if (p.numeros?.posts) r.push(...numeros(p.numeros, p.apps.fuso));
   const rot = Object.values(p.rotinas || {}).sort((a, b) => a.ordem - b.ordem);
-  if (rot.length) r.push(parte('Rotinas', 'Rodam no seu Mac, com o app do Claude aberto.', el('div', { className: 'folha' }, ...rot.map((x) => el('div', { className: 'rotina' }, el('b', {}, x.titulo), el('span', {}, x.agenda), el('small', {}, x.em ? `Rodou ${quando(x.em, p.apps.fuso)}. ${x.resumo || ''}` : x.faz))))));
+  if (rot.length) r.push(parte('Rotinas', `Rodam ${p.dono && p.dono !== dados.eu ? `no Mac de ${p.dono}` : 'no seu Mac'}, com o app do Claude aberto.`, el('div', { className: 'folha' }, ...rot.map((x) => el('div', { className: 'rotina' }, el('b', {}, x.titulo), el('span', {}, x.agenda), el('small', {}, x.em ? `Rodou ${quando(x.em, p.apps.fuso)}. ${x.resumo || ''}` : x.faz))))));
   if (i < 4) {
     const antes = tarefas.filter(passo);
     if (antes.length) r.push(parte('Já feito', '', el('ul', { className: 'folha caminho' }, ...antes.map((t) => el('li', { className: 'feita' }, el('span', { className: 'bola' }, icone('check')), el('span', {}, el('b', {}, t.texto), el('span', { className: 'quemfaz' }, t.quem === 'voce' ? 'você' : 'Claude')))))));
@@ -589,7 +604,7 @@ async function conectarConta(p) {
 }
 
 async function copiarPedido(p, lista) {
-  const txt = `Na pasta ~/Documents/projects/personal/agendador, continue a conta ${p.apps.nome} (${p.app_id}, ${p.pais}), que está na fase "${nomeDaFase(p.fase)}". Faça:\n${lista.map((t) => `- ${t.texto}`).join('\n')}\nQuando terminar cada uma, marque como feita no painel.`;
+  const txt = `Use a skill conta-tiktok do plugin vida-mansa-automacao (sem o plugin, trabalhe na pasta ~/Documents/projects/personal/agendador). Continue a conta ${p.apps.nome} (${p.app_id}, ${p.pais}), que está na fase "${nomeDaFase(p.fase)}". Faça:\n${lista.map((t) => `- ${t.texto}`).join('\n')}\nQuando terminar cada uma, marque como feita no painel.`;
   try { await navigator.clipboard.writeText(txt); avisar('Copiado. Cole no chat do Claude'); } catch { avisar('Não consegui copiar neste navegador.'); }
 }
 
@@ -613,20 +628,45 @@ function telaNova() {
   return [el('button', { className: 'redondo', 'aria-label': 'Voltar', onclick: () => history.back() }, icone('volta')), el('div', { className: 'topo', style: 'margin:0' }, el('h1', { tabIndex: -1 }, 'Nova conta')), el('p', { style: 'padding:8px 4px 0;color:var(--mute)' }, 'O painel monta a lista do que fazer, dia por dia, até ela postar sozinha.'), f];
 }
 
+function telaTime() {
+  const nome = el('input', { id: 'pessoa', required: true, maxLength: 40, autocomplete: 'off', placeholder: 'Nome da pessoa' });
+  const enviar = el('button', { type: 'submit', className: 'main' }, 'Criar convite');
+  const f = el('form', {}, el('label', {}, 'Convidar alguém', nome), enviar);
+  f.onsubmit = async (ev) => {
+    ev.preventDefault();
+    enviar.disabled = true;
+    const quem = nome.value.trim().replace(/\s+/g, ' '), r = await conta({ acao: 'pessoa_convidar', nome: quem });
+    enviar.disabled = false;
+    if (r) { convite = { nome: quem, chave: r.chave }; await carregar(true); scrollTo(0, 0); }
+  };
+  const novoLink = async (n) => { if (!confirm(`Criar um link novo para ${n}? O link antigo para de funcionar.`)) return; const r = await conta({ acao: 'pessoa_link', nome: n }); if (r) { convite = { nome: n, chave: r.chave }; desenhar(); scrollTo(0, 0); } };
+  const tirar = async (n) => { if (confirm(`Tirar ${n} do time? As contas dessa pessoa continuam no painel, em Todas do time.`)) { convite = null; await conta({ acao: 'pessoa_tirar', nome: n }, `${n} não entra mais`); } };
+  return [el('button', { className: 'redondo', 'aria-label': 'Voltar', onclick: () => history.back() }, icone('volta')), el('div', { className: 'topo', style: 'margin:0 0 18px' }, el('h1', { tabIndex: -1 }, 'Time')),
+    convite && el('div', { className: 'avisos', style: 'margin:0 0 24px' }, el('b', {}, `Convite de ${convite.nome}`), el('p', {}, 'Mande só para essa pessoa. O link aparece uma vez e serve no celular e no Claude dela.'), el('button', { className: 'main', onclick: copiarConvite }, 'Copiar convite')),
+    el('ul', { className: 'folha' }, ...dados.pessoas.map((n) => { const q = dados.perfis.filter((p) => p.dono === n).length; return el('li', {}, el('b', {}, n === dados.eu ? `${n}, você` : n), el('small', {}, q ? plural(q, 'conta', 'contas') : 'Nenhuma conta ainda'), n !== dados.eu && el('div', { className: 'linha', style: 'justify-content:flex-start;margin-left:-10px' }, el('button', { className: 'txt', onclick: () => novoLink(n) }, 'Novo link'), el('button', { className: 'txt', onclick: () => tirar(n) }, 'Tirar do time'))); })), f].filter(Boolean);
+}
+
+async function copiarConvite() {
+  const txt = `${convite.nome}, este é o seu acesso ao painel de posts. Não repasse.\n\n${location.origin}/painel#${convite.chave}\n\nAbra no Safari ou no Chrome do celular. Depois, no Claude do seu Mac, instale o plugin vida-mansa-automacao e digite /comecar.`;
+  try { await navigator.clipboard.writeText(txt); avisar('Convite copiado'); } catch { avisar('Não consegui copiar neste navegador.'); }
+}
+
 function telaPosts() {
-  const grupos = { aprovar: dados.posts.filter((p) => p.status === 'aguardando'), agendados: dados.posts.filter((p) => p.status === 'aprovado'), historico: dados.posts.filter((p) => !['aguardando', 'aprovado'].includes(p.status)) };
+  const vistos = postsVistos();
+  const grupos = { aprovar: vistos.filter((p) => p.status === 'aguardando'), agendados: vistos.filter((p) => p.status === 'aprovado'), historico: vistos.filter((p) => !['aguardando', 'aprovado'].includes(p.status)) };
   const vazios = { aprovar: ['Tudo aprovado', 'Os posts que esperam seu ok aparecem aqui.'], agendados: ['Nada agendado', 'Os posts prontos para sair aparecem aqui.'], historico: ['Nada nos últimos 14 dias', 'Os posts publicados e recusados aparecem aqui.'] };
   const nomes = { aprovar: 'Aprovar', agendados: 'Agendados', historico: 'Histórico' };
   const abas = el('div', { className: 'abas', role: 'tablist' }, ...Object.keys(nomes).map((k) => el('button', { role: 'tab', 'aria-selected': String(k === aba), onclick: () => { aba = k; editando = null; desenhar(); scrollTo(0, 0); } }, nomes[k] + (grupos[k].length && k !== 'historico' ? ` ${grupos[k].length}` : ''))));
-  return [topo('Posts'), abas, ...(grupos[aba].length ? grupos[aba].map(cartao) : [el('div', { className: 'vazio' }, el('h2', {}, vazios[aba][0]), vazios[aba][1])])];
+  return [topo('Posts'), filtro() || '', abas, ...(grupos[aba].length ? grupos[aba].map(cartao) : [el('div', { className: 'vazio' }, el('h2', {}, vazios[aba][0]), vazios[aba][1])])];
 }
 
 function desenhar() {
   pronto = true;
   const p = tela.nome === 'conta' && perfilDe(tela.id);
   if (tela.nome === 'conta' && !p) tela = { nome: 'contas' };
-  $('#lista').replaceChildren(...(p ? telaConta(p) : tela.nome === 'nova' ? telaNova() : tela.nome === 'posts' ? telaPosts() : telaContas()));
-  const pend = dados.posts.filter((x) => x.status === 'aguardando').length, emPosts = tela.nome === 'posts';
+  $('#lista').replaceChildren(...(p ? telaConta(p) : tela.nome === 'nova' ? telaNova() : tela.nome === 'time' ? telaTime() : tela.nome === 'posts' ? telaPosts() : telaContas()));
+  if (tela.nome !== 'time') convite = null;
+  const pend = dados.posts.filter((x) => x.status === 'aguardando' && minha(perfilDe(x.app_id))).length, emPosts = tela.nome === 'posts';
   const b = (nome, ic, atual, n, vai) => { const x = el('button', { onclick: vai }, icone(ic), nome, n ? el('em', { 'aria-label': `${n} para aprovar` }, String(n)) : null); if (atual) x.setAttribute('aria-current', 'page'); return x; };
   $('#barra').hidden = tela.nome === 'nova';
   $('#barra').replaceChildren(el('div', {}, b('Contas', 'contas', !emPosts, 0, () => ir({ nome: 'contas' })), b('Posts', 'posts', emPosts, pend, () => irPosts(pend ? 'aprovar' : 'agendados'))));
@@ -676,7 +716,7 @@ async function carregar(quieto) {
     const novos = await api();
     if (!Array.isArray(novos.perfis)) throw new Error('O painel está sendo atualizado. Tente de novo em alguns minutos.');
     dados = novos;
-    if (!(quieto === 'fundo' && (editando || tela.nome === 'nova'))) desenhar();
+    if (!(quieto === 'fundo' && (editando || ['nova', 'time'].includes(tela.nome)))) desenhar();
     if (!quieto) verAvisos();
   } catch (e) {
     if (e.negado) { chave = ''; guarda.por(''); entrar(true); }
