@@ -5,78 +5,194 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121113" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-title" content="Posts">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Painel">
+<link rel="preload" href="/painel-fonte.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="/painel.webmanifest">
 <link rel="apple-touch-icon" href="/painel-icone.png">
-<title>Painel de posts</title>
+<title>Painel</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121113);--soft:light-dark(#f4f2f3,#1f1d20);--line:light-dark(#e4e0e2,#343036);--ink:light-dark(#161414,#f6f3f4);--mute:light-dark(#645d61,#aca4a9);--pink:light-dark(#d81b6a,#ff7db3);--act:light-dark(#161414,#f6f3f4);--onact:light-dark(#fff,#161414);--bad:light-dark(#b3261e,#ff9a92);--badbg:light-dark(#fdeceb,#3a1b19)}
+@font-face{font-family:"TikTok Sans";src:url(/painel-fonte.woff2) format("woff2");font-weight:400 800;font-stretch:75% 150%;font-display:swap}
+:root{color-scheme:light dark;--m:355;--bg:light-dark(#f3f4f6,#0e0f12);--folha:light-dark(#fff,#191b20);--fundo:light-dark(#e7e9ed,#24272e);--line:light-dark(#dcdfe5,#2c3038);--ink:light-dark(#101218,#f5f6f8);--mute:light-dark(#5a606c,#a3a9b5);--act:light-dark(#101218,#f5f6f8);--onact:light-dark(#fff,#101218);--bad:light-dark(#b3261e,#ff9a92);--badbg:light-dark(#fde7e5,#3b1a18);--mola:cubic-bezier(.2,.9,.25,1)}
+[style*="--m"]{--cor:oklch(50% var(--k) var(--m));--funda:oklch(41% calc(var(--k)*.88) var(--m));--clara:oklch(95% calc(var(--k)*.2) var(--m));--tinta:light-dark(oklch(46% .18 var(--m)),oklch(80% .12 var(--m)));--leve:light-dark(oklch(94% .035 var(--m)),oklch(28% .06 var(--m)))}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding:80px 0 120px}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.42 "TikTok Sans",system-ui,sans-serif;padding-bottom:calc(112px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;accent-color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
 [hidden]{display:none!important}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+ul{list-style:none}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.022em}
 button,input,textarea{font:inherit;color:inherit}
-button{min-height:48px;border:0;border-radius:14px;padding:0 18px;font-weight:650;background:var(--soft);cursor:pointer}
+button{min-height:52px;border:0;border-radius:18px;padding:0 20px;font-weight:650;background:var(--fundo);cursor:pointer;transition:scale .18s var(--mola),background .18s}
+button:active{scale:.97}
 button:disabled{opacity:.5}
 button.main{background:var(--act);color:var(--onact)}
-button.txt{background:none;padding:0 8px;min-height:44px;font-weight:600;color:var(--mute)}
-:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-header{position:sticky;top:0;z-index:2;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 16px 0;border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;justify-content:space-between;max-width:560px;margin:auto}
-h1{font-size:22px;margin:0;letter-spacing:-.02em}
-nav{display:flex;gap:20px;max-width:560px;margin:auto}
-nav button{background:none;border-radius:0;padding:0 0 2px;color:var(--mute);border-bottom:3px solid transparent}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--pink)}
-main{max-width:592px;margin:auto;padding:16px}
-article{padding-bottom:28px;margin-bottom:28px;border-bottom:1px solid var(--line)}
-article:last-child{border:0}
-.quem{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:10px}
-.quem b{font-size:17px}
-.quem span{color:var(--mute);font-size:14px;text-align:right}
+button.txt{background:none;padding:0 10px;min-height:44px;font-weight:550;color:var(--mute)}
+:focus-visible{outline:3px solid light-dark(#2f6bff,#8fb0ff);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:560px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 16px 16px}
+.topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 4px 0;margin-bottom:22px}
+.topo h1{font-size:34px;line-height:1.04;font-weight:750;font-stretch:92%}
+.redondo{width:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--folha)}
+.gira svg{animation:gira .8s linear infinite}
+@keyframes gira{to{rotate:1turn}}
+.selo{width:44px;height:44px;border-radius:50%;flex:none;background:var(--cor);color:#fff;display:grid;place-items:center;font-weight:750;font-size:19px;overflow:hidden}
+.selo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.vez{background:var(--folha);border-radius:26px;padding:6px 8px;margin-bottom:32px}
+.vez li+li{border-top:1px solid var(--line)}
+.fazer{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px;background:none;border-radius:20px;text-align:left;font-weight:400}
+.fazer:active{background:var(--fundo)}
+.fazer b{display:block;font-weight:600;line-height:1.28}
+.fazer small{display:block;font-size:14px;color:var(--mute);margin-top:1px}
+.bola{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--cor);display:grid;place-items:center;color:transparent;transition:background .2s,color .2s,scale .35s var(--mola)}
+.bola svg{width:17px;height:17px;stroke-width:3}
+.feita .bola{background:var(--cor);color:#fff}
+.feita.agora .bola{animation:pula .45s var(--mola)}
+@keyframes pula{40%{scale:1.28}}
+.feita b{color:var(--mute);font-weight:450}
+.vaipara{color:var(--mute)}
+.bola.cheia{background:var(--cor);color:#fff}
+.perfil{display:block;width:100%;min-height:0;text-align:left;font-weight:400;background:var(--folha);border-radius:30px;padding:16px 16px 18px;margin-bottom:14px}
+.cab{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.cab .selo{width:54px;height:54px;font-size:23px}
+.cab h2{font-size:21px;line-height:1.15;font-weight:700}
+.cab div span{display:block;color:var(--mute);font-size:15px}
+.cab>svg{margin-left:auto;color:var(--mute)}
+.frase{margin-top:14px;font-size:15px;color:var(--mute)}
+.frase b{color:var(--ink);font-weight:600}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dia{display:grid;gap:6px;text-align:center;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dia.hoje{color:var(--ink);font-weight:700}
+.quadro{position:relative;aspect-ratio:9/15;border-radius:11px;background:var(--fundo);overflow:hidden;display:grid;place-items:center;color:var(--mute)}
+.quadro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.quadro svg{width:18px;height:18px}
+.marca{position:absolute;right:4px;bottom:4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#101218}
+.marca svg{width:12px;height:12px;stroke-width:3.4}
+.marca.erro{background:#c4291f;color:#fff}
+.quadro.cheio{background:var(--cor);color:#fff}
+.quadro.vez1{background:var(--leve);color:var(--tinta);box-shadow:inset 0 0 0 2.5px var(--cor)}
+.quadro b{font-size:17px;font-weight:700}
+.nova{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:62px;background:none;border:2px dashed light-dark(#b9bfca,#434955);border-radius:26px;margin-top:4px}
+.heroi{margin:calc(-1*max(20px,env(safe-area-inset-top))) -16px 0;padding:max(14px,env(safe-area-inset-top)) 20px 26px;background:var(--cor);color:#fff;border-radius:0 0 34px 34px}
+.heroi .redondo{background:var(--funda);margin:4px 0 22px -6px;color:#fff}
+.heroi .cab{margin:0 0 24px}
+.heroi .cab .selo{width:72px;height:72px;font-size:30px;background:#fff;color:var(--cor);box-shadow:0 0 0 3px #fff}
+.heroi h1{font-size:31px;line-height:1.05;font-weight:750;font-stretch:92%}
+.heroi .cab div span{color:var(--clara);font-size:16px;margin-top:3px}
+.trilha{display:flex;gap:6px;align-items:center}
+.trilha li{height:34px;flex:1;border-radius:17px;background:var(--funda);display:grid;place-items:center}
+.trilha li svg{width:16px;height:16px;stroke-width:3}
+.trilha li.atual{flex:none;background:#fff;color:var(--funda);font-weight:700;font-size:15px;padding:0 16px;white-space:nowrap}
+.parte{margin-top:34px}
+.parte>h2{font-size:22px;font-weight:700;padding:0 4px;margin-bottom:12px}
+.parte>h2+p{margin:-6px 4px 14px;color:var(--mute);font-size:15px}
+.folha{background:var(--folha);border-radius:26px;padding:6px 16px}
+.folha>li+li,.folha>div+div{border-top:1px solid var(--line)}
+.folha>li,.folha>div{padding:14px 0}
+.folha b{font-weight:600}
+.folha small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.caminho>li{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.caminho .quemfaz{color:var(--mute);font-size:14px;display:block}
+.vez+.main,.vez+button{width:100%}
+.larga{width:100%;margin-top:12px}
+.conclui{background:var(--cor);color:#fff}
+.agenda{display:grid;gap:6px}
+.vaga{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;width:100%;min-height:0;padding:8px 14px 8px 8px;background:var(--folha);border-radius:20px;text-align:left;font-weight:400}
+.vaga .quadro{aspect-ratio:9/13}
+.vaga b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.vaga small{color:var(--mute);font-size:14px;display:block;margin-bottom:2px}
+.contraste{padding:4px;margin-bottom:18px;font-size:21px;line-height:1.3;font-weight:500;letter-spacing:-.015em;text-wrap:pretty}
+.contraste b{font-weight:750;color:var(--tinta)}
+.barras{display:grid;gap:14px;padding:18px 0!important}
+.barras li p{font-size:15px;line-height:1.3;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.barras li div{display:flex;align-items:center;gap:8px;font-weight:650;font-variant-numeric:tabular-nums;font-size:15px}
+.barras i{height:12px;min-width:4px;border-radius:6px;background:var(--cor)}
+.rotina{display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.rotina span{color:var(--mute);font-size:14px;text-align:right}
+.rotina small{grid-column:1/-1}
+.abas{display:grid;grid-template-columns:repeat(3,1fr);background:var(--fundo);border-radius:20px;padding:4px;margin-bottom:22px;position:sticky;top:max(8px,env(safe-area-inset-top));z-index:2}
+.abas button{min-height:44px;border-radius:16px;padding:0 4px;background:none;color:var(--mute);font-size:15px}
+.abas button[aria-selected=true]{background:var(--folha);color:var(--ink)}
+article{background:var(--folha);border-radius:30px;padding:16px;margin-bottom:16px;overflow:hidden}
+.quem{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.quem b{display:block;font-weight:650;font-size:17px;line-height:1.2}
+.quem span{color:var(--mute);font-size:15px}
 .midia{position:relative;margin-inline:-16px}
 .fotos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:16px;scrollbar-width:none}
 .fotos::-webkit-scrollbar{display:none}
-.fotos img,.midia video{display:block;height:min(62vh,560px);aspect-ratio:9/16;border-radius:16px;object-fit:cover;background:var(--soft);scroll-snap-align:center;scroll-margin-inline:16px;flex:none}
+.fotos img,.midia video{display:block;height:min(60vh,540px);aspect-ratio:9/16;border-radius:20px;object-fit:cover;background:var(--fundo);scroll-snap-align:center;scroll-margin-inline:16px;flex:none}
 .midia video{margin:auto;object-fit:contain;background:#000}
-.conta{position:absolute;left:28px;top:12px;background:#000b;color:#fff;border-radius:20px;padding:3px 11px;font-size:14px}
-.semmidia{background:var(--soft);border-radius:14px;padding:16px;color:var(--mute);font-size:15px}
-.leg{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 8px}
-.marcas{color:var(--mute);font-size:14px;margin:0 0 14px}
-.acoes{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.conta{position:absolute;left:28px;top:12px;background:#101218;color:#fff;border-radius:20px;padding:4px 12px;font-size:14px;font-weight:550;font-variant-numeric:tabular-nums}
+.semmidia{background:var(--fundo);border-radius:18px;padding:16px;color:var(--mute);font-size:15px}
+.leg{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0 8px}
+.marcas{color:var(--mute);font-size:14px;margin:0 0 16px}
+.acoes{display:grid;grid-template-columns:1fr 1.7fr;gap:8px}
 .acoes.um{grid-template-columns:1fr}
 .linha{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;justify-content:center}
-.aviso{background:var(--badbg);color:var(--bad);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:15px;overflow-wrap:anywhere}
+.aviso{background:var(--badbg);color:var(--bad);border-radius:18px;padding:13px 16px;margin:12px 0;font-size:15px;overflow-wrap:anywhere}
 .aviso b{display:block}
-.avisos{background:var(--soft);border-radius:14px;padding:14px;margin-bottom:20px;font-size:15px}
-.avisos b{display:block;font-size:16px}
-.avisos p{margin:4px 0 12px}
-.avisos ol{margin:4px 0 12px;padding-left:20px}
+.avisos{background:var(--folha);border-radius:26px;padding:18px;margin-bottom:24px;font-size:15px}
+.avisos b{display:block;font-size:17px;font-weight:650}
+.avisos p{margin:4px 0 14px}
+.avisos ol{margin:4px 0 14px;padding-left:20px}
 .avisos button.main{width:100%}
-.rodape{text-align:center}
+.rodape{text-align:center;margin-top:20px}
 .estado{font-weight:650}
-.estado.erro{color:var(--bad)}
-.vazio{text-align:center;padding:18vh 12px;color:var(--mute)}
-.vazio h2{color:var(--ink);font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
-form{display:grid;gap:14px;margin-top:14px}
-label{display:grid;gap:6px;font-weight:600;font-size:15px}
-input,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:16px;font-weight:400;min-height:48px}
-textarea{min-height:150px;resize:vertical}
-#aviso{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:auto;background:var(--act);color:var(--onact);border-radius:16px;padding:8px 8px 8px 18px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:3}
-#aviso button{background:none;color:inherit;text-decoration:underline;min-height:44px}
+.vazio{text-align:center;padding:16vh 20px;color:var(--mute)}
+.vazio h2{color:var(--ink);font-size:26px;font-weight:700;margin:0 0 6px}
+form{display:grid;gap:20px;margin-top:16px}
+label,fieldset{display:grid;gap:8px;font-weight:600;font-size:15px;border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:8px}
+label small{font-weight:400;color:var(--mute);font-size:14px}
+input,textarea{width:100%;border:2px solid var(--line);background:var(--folha);border-radius:18px;padding:13px 15px;font-size:17px;font-weight:400;min-height:54px;caret-color:var(--ink)}
+input::placeholder{color:var(--mute);opacity:1}
+input:focus,textarea:focus{outline:0;border-color:var(--ink)}
+textarea{min-height:150px;resize:vertical;font-size:16px}
+.escolhas{display:flex;flex-wrap:wrap;gap:8px}
+.escolhas label{position:relative;display:block}
+.escolhas input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}
+.escolhas span{display:block;padding:12px 17px;border-radius:24px;background:var(--fundo);font-size:16px;font-weight:550}
+.escolhas input:checked+span{background:var(--act);color:var(--onact)}
+.escolhas input:focus-visible+span{outline:3px solid light-dark(#2f6bff,#8fb0ff);outline-offset:2px}
+#barra{position:fixed;z-index:4;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 62%,transparent);pointer-events:none}
+#barra>div{pointer-events:auto;display:flex;gap:4px;padding:5px;border-radius:32px;background:light-dark(#101218,#2a2e36);box-shadow:0 10px 28px -8px #0006}
+#barra button{display:flex;align-items:center;gap:9px;min-height:52px;border-radius:27px;padding:0 24px;background:none;color:#c3c8d2;font-size:16px}
+#barra button[aria-current=page]{background:#fff;color:#101218}
+#barra em{font-style:normal;font-size:13px;font-weight:700;min-width:22px;height:22px;line-height:22px;border-radius:11px;text-align:center;padding:0 6px;background:#ffd21f;color:#101218}
+#aviso{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:528px;margin:auto;background:var(--act);color:var(--onact);border-radius:22px;padding:8px 8px 8px 20px;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5;box-shadow:0 12px 32px -10px #0007;animation:sobe .3s var(--mola)}
+@keyframes sobe{from{translate:0 24px;opacity:0}}
+#aviso button{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.carregando{display:grid;gap:14px;padding-top:80px}
+.carregando i{height:220px;border-radius:30px;background:var(--folha);animation:pulsa 1.2s ease-in-out infinite alternate}
+.carregando i:first-child{height:84px}
+@keyframes pulsa{to{opacity:.45}}
+::view-transition-group(*){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.9,.25,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+#barra{view-transition-name:barra}
+@media (prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+h1:focus,h1:focus-visible{outline:0}
+.abas button[aria-selected=true]{background:light-dark(#fff,#4a515e)}
+.perfil{background:var(--cor);color:#fff;padding:18px 16px 20px;border-radius:32px}
+.perfil .cab{margin-bottom:18px}
+.perfil .cab .selo{background:#fff;color:var(--cor);box-shadow:0 0 0 2.5px #fff}
+.perfil .cab h2{font-size:25px;font-weight:750;font-stretch:92%}
+.perfil .cab div span,.perfil .frase,.perfil .dia,.perfil .cab>svg{color:var(--clara)}
+.perfil .dia.hoje,.perfil .frase b{color:#fff}
+.perfil .quadro{background:var(--funda);color:var(--clara)}
+.perfil .quadro.cheio{background:#fff;color:var(--cor)}
+.perfil .quadro.vez1{background:none;color:#fff;box-shadow:inset 0 0 0 2.5px #fff}
+.perfil .frase{font-size:16px;text-wrap:pretty}
+.avisos{margin-top:24px}
+.abas button{white-space:nowrap}
+@media (max-width:350px){.abas button{font-size:14px;letter-spacing:-.01em}.topo h1{font-size:30px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="top"><h1>Posts</h1><button class="txt" id="atualizar">Atualizar</button></div>
-  <nav role="tablist" id="abas" hidden>
-    <button role="tab" data-aba="aprovar">Aprovar</button>
-    <button role="tab" data-aba="agendados">Agendados</button>
-    <button role="tab" data-aba="historico">Histórico</button>
-  </nav>
-</header>
-<main id="lista" aria-live="polite"><p class="vazio">Carregando os posts…</p></main>
+<main id="lista"><div class="carregando" aria-label="Carregando"><i></i><i></i><i></i></div></main>
+<nav id="barra" aria-label="Seções" hidden></nav>
 <div id="aviso" role="status" hidden><span></span><button hidden>Desfazer</button></div>
 <script>
 {
@@ -96,7 +212,7 @@ function chaveDaUrl() {
   return c;
 }
 let chave = chaveDaUrl() || guarda.ler();
-let dados = { posts: [], contas: [] }, aba = 'aprovar', editando = null, relogio, ocupado = false;
+let dados = { posts: [], contas: [], perfis: [], tarefas: [] }, aba = 'aprovar', editando = null, relogio, ocupado = false, pronto = false, tela = { nome: 'contas' };
 
 async function api(corpo) {
   let r;
@@ -194,7 +310,7 @@ function cartao(p) {
   const fuso = p.apps.fuso, conta = dados.contas.find((c) => c.app_id === p.app_id);
   const erros = p.envios.filter((e) => e.erro && e.status !== 'postado');
   const saindo = p.status === 'aprovado' && p.envios.some((e) => e.status === 'processando');
-  const a = el('article', { id: 'p-' + p.id }, el('div', { className: 'quem' }, el('b', {}, p.apps.nome), el('span', {}, `${quando(p.horario, fuso)} (${cidade(fuso)})`)), midia(p));
+  const a = el('article', { id: 'p-' + p.id, style: cores(matizDe(p.app_id)) }, el('div', { className: 'quem' }, selo(p.app_id, p.apps.nome), el('div', {}, el('b', {}, p.apps.nome), el('span', {}, `${quando(p.horario, fuso)} (${cidade(fuso)})`))), midia(p));
   if (editando === p.id) { a.append(formulario(p)); return a; }
   a.append(el('p', { className: 'leg' }, p.legenda));
   const marcas = [p.tipo === 'fotos' ? `Carrossel de ${p.fotos.length} fotos` : 'Vídeo', conta ? `conta ${conta.nome}` : 'sem conta conectada', p.ia && 'com rótulo de IA', p.privado && 'privado, só você vê'].filter(Boolean);
@@ -220,26 +336,6 @@ function cartao(p) {
   return a;
 }
 
-function desenhar() {
-  const grupos = { aprovar: dados.posts.filter((p) => p.status === 'aguardando'), agendados: dados.posts.filter((p) => p.status === 'aprovado'), historico: dados.posts.filter((p) => !['aguardando', 'aprovado'].includes(p.status)) };
-  const falhas = grupos.historico.filter((p) => ['erro', 'parcial'].includes(p.status) && !p.arquivo_apagado);
-  $('#abas').hidden = false;
-  document.querySelectorAll('#abas button').forEach((b) => {
-    const k = b.dataset.aba, n = grupos[k].length;
-    b.setAttribute('aria-selected', k === aba);
-    b.textContent = { aprovar: 'Aprovar', agendados: 'Agendados', historico: 'Histórico' }[k] + (n && k !== 'historico' ? ` ${n}` : '');
-  });
-  const vazios = { aprovar: ['Tudo aprovado', 'Os próximos posts aparecem aqui.'], agendados: ['Nada agendado', 'Os posts que você aprovar aparecem aqui.'], historico: ['Nada nos últimos 14 dias', 'Os posts publicados e recusados aparecem aqui.'] };
-  const lista = $('#lista');
-  lista.replaceChildren();
-  const caixa = caixaDeAvisos();
-  if (caixa) lista.append(caixa);
-  if (falhas.length && aba !== 'historico') lista.append(el('div', { className: 'aviso' }, el('b', {}, falhas.length === 1 ? '1 post não foi publicado' : `${falhas.length} posts não foram publicados`), el('button', { className: 'txt', style: 'color:inherit;padding:0;text-decoration:underline', onclick: () => trocar('historico') }, 'Ver o que houve')));
-  if (grupos[aba].length) lista.append(...grupos[aba].map(cartao));
-  else lista.append(el('div', { className: 'vazio' }, el('h2', {}, vazios[aba][0]), vazios[aba][1]));
-  if (avisos.estado === 'ligado') lista.append(el('p', { className: 'rodape' }, el('button', { className: 'txt', onclick: desligarAvisos }, 'Desligar avisos neste aparelho')));
-}
-
 const avisos = { estado: 'indisponivel', reg: null };
 const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -258,7 +354,7 @@ async function verAvisos() {
       if (avisos.estado === 'ligado') await api({ acao: 'avisos_ligar', ...dadosDe(i) });
     } catch { if (avisos.estado !== 'ligado') avisos.estado = 'indisponivel'; }
   }
-  if (!editando && !ocupado && !$('#abas').hidden) desenhar();
+  if (!editando && !ocupado && pronto) desenhar();
 }
 
 async function ligarAvisos(ev) {
@@ -306,33 +402,295 @@ function caixaDeAvisos() {
   return null;
 }
 
-function trocar(k) { aba = k; editando = null; desenhar(); scrollTo(0, 0); }
+const ICONES = {
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', seta: '<path d="M9 5l7 7-7 7"/>', volta: '<path d="M15 5l-7 7 7 7"/>', mais: '<path d="M12 5v14M5 12h14"/>',
+  recarrega: '<path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/>', contas: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.6 3.200-5.500 6.500-5.500s5.900 1.900 6.500 5.500M16 5.300a3.500 3.500 0 0 1 0 6.400M18.500 14.600c1.700.800 2.700 2.500 3 4.900"/>',
+  posts: '<rect x="8" y="3" width="13" height="16" rx="3"/><path d="M4 7.500v10A3.500 3.500 0 0 0 7.500 21H16"/>', video: '<path d="M8 5.500v13l10.500-6.500z"/>', relogio: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', alerta: '<path d="M12 6v7M12 17.500v.1"/>',
+};
+const icone = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICONES[n]; return s; };
+const FASES = [['criar', 'Criar'], ['aquecer', 'Aquecer'], ['conectar', 'Conectar'], ['primeiros', 'Primeiros posts'], ['automatico', 'No automático']];
+const nomeDaFase = (f) => FASES.find(([k]) => k === f)[1];
+const indice = (f) => FASES.findIndex(([k]) => k === f);
+const perfilDe = (id) => dados.perfis.find((p) => p.app_id === id);
+const matizDe = (id) => perfilDe(id)?.matiz ?? 265;
+const cores = (m) => `--m:${m};--k:${{ 355: 0.21, 155: 0.13, 265: 0.21, 55: 0.13, 215: 0.11, 310: 0.21 }[m] || 0.16}`;
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const capaDe = (p) => (p.arquivo_apagado ? null : p.capa_path || p.fotos?.[0] || null);
+const selo = (id, nome) => {
+  const p = dados.posts.find((x) => x.app_id === id && x.fotos?.length && capaDe(x));
+  return el('span', { className: 'selo', style: cores(matizDe(id)) }, p ? el('img', { src: arquivo(capaDe(p)), alt: '' }) : nome.trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase());
+};
+const mesmoDia = (a, b, fuso) => local(new Date(a), fuso).slice(0, 10) === local(new Date(b), fuso).slice(0, 10);
+const daConta = (id) => dados.posts.filter((p) => p.app_id === id && p.status !== 'recusado');
+const conectada = (id) => dados.contas.some((c) => c.app_id === id && c.rede === 'tiktok');
+const passo = (t) => Boolean(t.feita_em) || (t.tipo === 'conectar' && conectada(t.app_id));
+const tarefasDe = (id) => dados.tarefas.filter((t) => t.app_id === id);
+
+function aquecimento(p) {
+  const dias = tarefasDe(p.app_id).filter((t) => t.fase === 'aquecer' && t.quem === 'voce');
+  const feitos = dias.filter((t) => t.feita_em);
+  return { dias, feitos: feitos.length, hojeFeito: feitos.some((t) => mesmoDia(t.feita_em, Date.now(), p.apps.fuso)), atual: dias.find((t) => !t.feita_em) };
+}
+
+function suaVez(p) {
+  const r = [], meus = daConta(p.app_id), nome = p.apps.nome;
+  const falhas = meus.filter((x) => ['erro', 'parcial'].includes(x.status) && !x.arquivo_apagado);
+  if (falhas.length) r.push({ p, texto: `Ver ${plural(falhas.length, 'post que não saiu', 'posts que não saíram')}`, sub: nome, vai: () => irPosts('historico') });
+  const espera = meus.filter((x) => x.status === 'aguardando').length;
+  if (espera) r.push({ p, texto: `Aprovar ${plural(espera, 'post', 'posts')}`, sub: nome, vai: () => irPosts('aprovar') });
+  if (p.fase === 'aquecer') {
+    const a = aquecimento(p);
+    if (a.atual && !a.hojeFeito) r.push({ p, tarefa: a.atual, texto: a.atual.texto, sub: `${nome}, dia ${a.feitos + 1} de ${a.dias.length}` });
+  } else {
+    const t = tarefasDe(p.app_id).find((x) => x.fase === p.fase && x.quem === 'voce' && !passo(x));
+    if (t) r.push(t.tipo === 'conectar' ? { p, texto: t.texto, sub: nome, vai: () => irConta(p.app_id) } : { p, tarefa: t, texto: t.texto, sub: nome });
+  }
+  if (podeAvancar(p)) r.push({ p, texto: `Passar para a fase ${nomeDaFase(FASES[indice(p.fase) + 1][0])}`, sub: nome, vai: () => irConta(p.app_id) });
+  return r;
+}
+
+const podeAvancar = (p) => indice(p.fase) < 3 && tarefasDe(p.app_id).filter((t) => t.fase === p.fase && t.quem === 'voce').every(passo);
+
+function linhaFazer(i) {
+  const b = el('button', { className: 'fazer', style: cores(i.p.matiz), onclick: (ev) => (i.vai ? i.vai() : marcar(i.tarefa, ev.currentTarget)) },
+    el('span', { className: i.vai ? 'bola cheia' : 'bola' }, icone(i.vai ? 'seta' : 'check')), el('span', {}, el('b', {}, i.texto), el('small', {}, i.sub)));
+  if (!i.vai) b.setAttribute('aria-label', `Marcar como feita: ${i.texto}, ${i.sub}`);
+  return el('li', {}, b);
+}
+
+async function conta(corpo, msg, desfazer) {
+  if (ocupado) return null;
+  ocupado = true;
+  let r = null, falha;
+  try { r = await api(corpo); } catch (e) { falha = e; }
+  ocupado = false;
+  if (falha) { if (falha.negado) await carregar(true); else avisar(falha.message); return null; }
+  if (msg) { await carregar(true); avisar(msg, desfazer); }
+  return r;
+}
+
+async function marcar(t, botao) {
+  if (ocupado) return;
+  botao.classList.add('feita', 'agora');
+  const ok = await conta({ acao: 'conta_tarefa', tarefa: t.id, feita: true }, 'Feito', () => conta({ acao: 'conta_tarefa', tarefa: t.id, feita: false }, 'Tarefa de volta à lista'));
+  if (!ok) botao.classList.remove('feita', 'agora');
+}
+
+function semana(p) {
+  const fuso = p.apps.fuso;
+  if (indice(p.fase) < 2) {
+    const a = aquecimento(p);
+    return el('div', { className: 'semana' }, ...a.dias.map((t, i) => {
+      const vez = p.fase === 'aquecer' && t === a.atual;
+      return el('div', { className: vez ? 'dia hoje' : 'dia' }, el('div', { className: t.feita_em ? 'quadro cheio' : vez ? 'quadro vez1' : 'quadro' }, t.feita_em ? icone('check') : el('b', {}, String(i + 1))), vez ? (a.hojeFeito ? 'amanhã' : 'hoje') : `dia ${i + 1}`);
+    }));
+  }
+  return el('div', { className: 'semana' }, ...dias(p, 7).map((d) => el('div', { className: d.i ? 'dia' : 'dia hoje' }, quadro(d.post, d.i && !d.post), d.i ? d.curto : 'hoje')));
+}
+
+function dias(p, n) {
+  const fuso = p.apps.fuso, meus = daConta(p.app_id).filter((x) => !x.privado);
+  return Array.from({ length: n }, (_, i) => {
+    const base = new Date(Date.parse(local(new Date(), fuso).slice(0, 10) + 'T12:00:00Z') + i * 864e5), chaveDia = base.toISOString().slice(0, 10);
+    const nome = (o) => new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', ...o }).format(base).replace('.', '');
+    return { i, posts: meus.filter((x) => local(new Date(x.horario), fuso).slice(0, 10) === chaveDia), get post() { return this.posts[0]; }, curto: nome({ weekday: 'short' }), longo: i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : nome({ weekday: 'long' }).replace(/^./, (c) => c.toUpperCase()) };
+  });
+}
+
+function quadro(post) {
+  const q = el('div', { className: 'quadro' });
+  if (!post) return q;
+  const c = capaDe(post);
+  q.append(c ? el('img', { src: arquivo(c), alt: '', loading: 'lazy' }) : icone('video'));
+  const m = { postado: 'check', aguardando: 'relogio', erro: 'alerta', parcial: 'alerta' }[post.status];
+  if (m) q.append(el('span', { className: m === 'alerta' ? 'marca erro' : 'marca' }, icone(m)));
+  return q;
+}
+
+function frase(p) {
+  const f = el('p', { className: 'frase' });
+  if (p.fase === 'criar') f.append('Primeiro você cria a conta no TikTok. Depois vêm 7 dias de aquecimento.');
+  else if (p.fase === 'aquecer') { const a = aquecimento(p); f.append(...(a.atual ? a.hojeFeito ? [el('b', {}, 'Hoje já foi.'), ' Volte amanhã.'] : [el('b', {}, 'Hoje: '), a.atual.texto] : [el('b', {}, 'Aquecimento completo.')])); }
+  else {
+    const prox = daConta(p.app_id).filter((x) => x.status === 'aprovado' && !passou(x)).sort((a, b) => a.horario.localeCompare(b.horario));
+    if (prox.length) f.append('Próximo post ', el('b', {}, quando(prox[0].horario, p.apps.fuso)), `. ${plural(prox.length, 'pronto', 'prontos')} na agenda.`);
+    else f.append(p.fase === 'conectar' && !conectada(p.app_id) ? 'Os posts começam depois que você autorizar a conta.' : 'Nenhum post na agenda ainda.');
+  }
+  return f;
+}
+
+function cartaoDaConta(p) {
+  const b = el('button', { className: 'perfil', style: cores(p.matiz), onclick: () => irConta(p.app_id) },
+    el('div', { className: 'cab' }, selo(p.app_id, p.apps.nome), el('div', {}, el('h2', {}, p.apps.nome), el('span', {}, nomeDaFase(p.fase))), icone('seta')), semana(p), frase(p));
+  b.dataset.conta = p.app_id;
+  return b;
+}
+
+function topo(titulo) {
+  return el('div', { className: 'topo' }, el('h1', { tabIndex: -1 }, titulo), el('button', { id: 'atualizar', className: 'redondo', 'aria-label': 'Atualizar', onclick: () => carregar(true) }, icone('recarrega')));
+}
+
+function telaContas() {
+  const vez = dados.perfis.flatMap(suaVez), r = [];
+  r.push(topo(vez.length ? `${plural(vez.length, 'coisa espera', 'coisas esperam')} por você` : dados.perfis.length ? 'Nada para você fazer agora' : 'Suas contas'));
+  const caixa = caixaDeAvisos();
+  if (vez.length) r.push(el('ul', { className: 'vez' }, ...vez.map(linhaFazer)));
+  r.push(...dados.perfis.map(cartaoDaConta), el('button', { className: 'nova', onclick: () => ir({ nome: 'nova' }) }, icone('mais'), 'Nova conta'));
+  if (caixa) r.push(caixa);
+  if (avisos.estado === 'ligado') r.push(el('p', { className: 'rodape' }, el('button', { className: 'txt', onclick: desligarAvisos }, 'Desligar avisos neste aparelho')));
+  return r;
+}
+
+const parte = (titulo, sub, ...f) => el('section', { className: 'parte' }, el('h2', {}, titulo), sub && el('p', {}, sub), ...f);
+
+function telaConta(p) {
+  const i = indice(p.fase), nome = p.apps.nome, r = [], tarefas = tarefasDe(p.app_id);
+  r.push(el('header', { className: 'heroi' }, el('button', { className: 'redondo', 'aria-label': 'Voltar para as contas', onclick: () => history.back() }, icone('volta')),
+    el('div', { className: 'cab' }, selo(p.app_id, nome), el('div', {}, el('h1', { tabIndex: -1 }, nome), el('span', {}, [p.arroba, p.pais].filter(Boolean).join(', ')))),
+    el('ol', { className: 'trilha', 'aria-label': `Fase ${i + 1} de 5: ${nomeDaFase(p.fase)}` }, ...FASES.map(([, n], k) => el('li', { className: k === i ? 'atual' : '', title: n }, k === i ? n : k < i ? icone('check') : '')))));
+  const vez = suaVez(p).filter((x) => !(x.p.fase === 'conectar' && x.texto === 'Autorizar a conta no TikTok') && !x.texto.startsWith('Passar para'));
+  if (vez.length) r.push(parte('Sua vez', '', el('ul', { className: 'vez', style: 'margin:0' }, ...vez.map(linhaFazer))));
+  if (p.fase === 'conectar' && !conectada(p.app_id)) r.push(parte('Sua vez', `Abra em um navegador onde ${p.arroba || 'esta conta'} esteja logada no TikTok. Confira o nome da conta antes de continuar.`, el('button', { className: 'larga conclui', style: 'margin:0', onclick: () => conectarConta(p) }, 'Autorizar no TikTok')));
+  if (podeAvancar(p)) r.push(parte('Fase completa', '', el('button', { className: 'larga conclui', style: 'margin:0', onclick: () => conta({ acao: 'conta_fase', app_id: p.app_id }, `Agora: ${nomeDaFase(FASES[i + 1][0])}`) }, `Ir para ${nomeDaFase(FASES[i + 1][0])}`)));
+  if (i < 2) r.push(parte('Aquecimento', 'Uma tarefa por dia, feita por você no app do TikTok.', semana(p)));
+  const minhas = tarefas.filter((t) => t.quem === 'claude' && !t.feita_em && indice(t.fase) <= i);
+  if (minhas.length) r.push(parte('Com o Claude', 'Copie o pedido e cole no chat para ele fazer.', el('ul', { className: 'folha' }, ...minhas.map((t) => el('li', {}, el('b', {}, t.texto)))), el('button', { className: 'larga', onclick: () => copiarPedido(p, minhas) }, 'Copiar pedido')));
+  if (i >= 2 && (conectada(p.app_id) || daConta(p.app_id).length)) r.push(parte('Próximos dias', '', el('div', { className: 'agenda' }, ...dias(p, 7).flatMap((d) => (d.posts.length ? d.posts : [null]).map((x) => vaga(p, d, x))))));
+  if (p.numeros?.posts) r.push(...numeros(p.numeros, p.apps.fuso));
+  const rot = Object.values(p.rotinas || {}).sort((a, b) => a.ordem - b.ordem);
+  if (rot.length) r.push(parte('Rotinas', 'Rodam no seu Mac, com o app do Claude aberto.', el('div', { className: 'folha' }, ...rot.map((x) => el('div', { className: 'rotina' }, el('b', {}, x.titulo), el('span', {}, x.agenda), el('small', {}, x.em ? `Rodou ${quando(x.em, p.apps.fuso)}. ${x.resumo || ''}` : x.faz))))));
+  if (i < 4) {
+    const antes = tarefas.filter(passo);
+    if (antes.length) r.push(parte('Já feito', '', el('ul', { className: 'folha caminho' }, ...antes.map((t) => el('li', { className: 'feita' }, el('span', { className: 'bola' }, icone('check')), el('span', {}, el('b', {}, t.texto), el('span', { className: 'quemfaz' }, t.quem === 'voce' ? 'você' : 'Claude')))))));
+  }
+  if (i < 2 && !daConta(p.app_id).length) r.push(el('p', { className: 'rodape' }, el('button', { className: 'txt', onclick: async () => { if (confirm(`Tirar ${nome} do painel? A conta no TikTok continua existindo.`) && await conta({ acao: 'conta_apagar', app_id: p.app_id })) { tela = { nome: 'contas' }; history.replaceState(tela, ''); await carregar(true); avisar('Conta tirada do painel'); } } }, 'Tirar esta conta do painel')));
+  return [el('div', { style: cores(p.matiz) }, ...r)];
+}
+
+function vaga(p, d, x) {
+  const estado = x && { postado: 'Publicado', parcial: 'Publicado em parte', erro: 'Não foi publicado', aguardando: 'Espera você', aprovado: '' }[x.status];
+  const linhas = [el('span', {}, el('small', {}, x ? `${d.longo}, ${local(new Date(x.horario), p.apps.fuso).slice(11)}${estado ? `. ${estado}` : ''}` : d.longo), el('b', {}, x ? x.legenda.replace(/#[\p{L}\p{N}_]+/gu, '').trim() : 'Sem post'))];
+  if (!x) return el('div', { className: 'vaga', style: 'background:none;padding-block:4px;color:var(--mute)' }, el('div', { className: 'quadro', style: 'aspect-ratio:9/5' }), ...linhas);
+  return el('button', { className: 'vaga', onclick: () => irPosts(x.status === 'aguardando' ? 'aprovar' : x.status === 'aprovado' ? 'agendados' : 'historico', x.id) }, quadro(x), ...linhas, icone('seta'));
+}
+
+function numeros(n, fuso) {
+  const f = (v) => Math.round(v).toLocaleString('pt-BR'), topoN = n.melhores.slice(0, 4), max = topoN[0]?.visualizacoes || 1;
+  const r = [parte('Números', `${plural(n.posts, 'post lido', 'posts lidos')}, ${quando(n.em, fuso).split(',').slice(0, -1).join(',')}.`,
+    el('p', { className: 'contraste' }, 'Um post comum faz ', el('b', {}, f(n.mediana)), ' visualizações. O melhor fez ', el('b', {}, f(max)), '.'),
+    el('ul', { className: 'folha barras', style: 'padding:18px 16px!important' }, ...topoN.map((x) => el('li', { style: 'padding:0;border:0' }, el('p', {}, x.legenda), el('div', {}, el('i', { style: `width:${Math.max(2, 78 * x.visualizacoes / max)}%` }), f(x.visualizacoes))))))];
+  if (n.licoes?.length) r.push(parte('O que aprendemos', 'O Criador usa isto nos próximos posts. Ainda são apostas.', el('ul', { className: 'folha' }, ...n.licoes.map((l) => el('li', {}, l)))));
+  return r;
+}
+
+async function conectarConta(p) {
+  const r = await conta({ acao: 'conta_conectar', app_id: p.app_id });
+  if (r?.url) location.href = r.url;
+}
+
+async function copiarPedido(p, lista) {
+  const txt = `Na pasta ~/Documents/projects/personal/agendador, continue a conta ${p.apps.nome} (${p.app_id}, ${p.pais}), que está na fase "${nomeDaFase(p.fase)}". Faça:\n${lista.map((t) => `- ${t.texto}`).join('\n')}\nQuando terminar cada uma, marque como feita no painel.`;
+  try { await navigator.clipboard.writeText(txt); avisar('Copiado. Cole no chat do Claude'); } catch { avisar('Não consegui copiar neste navegador.'); }
+}
+
+function telaNova() {
+  const nome = el('input', { id: 'nome', required: true, maxLength: 40, autocomplete: 'off', placeholder: 'Mordidinha Brasil' });
+  const arroba = el('input', { id: 'arroba', autocomplete: 'off', autocapitalize: 'none', spellcheck: false, placeholder: '@' });
+  const paises = ['Brasil', 'Itália', 'Portugal', 'Espanha', 'Estados Unidos'].map((x, i) => el('label', {}, el('input', { type: 'radio', name: 'pais', value: x, checked: i === 0 }), el('span', {}, x)));
+  const enviar = el('button', { type: 'submit', className: 'main' }, 'Criar conta no painel');
+  const f = el('form', {}, el('label', {}, 'Nome da conta', nome), el('fieldset', {}, el('legend', {}, 'Para qual país'), el('div', { className: 'escolhas' }, ...paises)), el('label', {}, '@ no TikTok', arroba, el('small', {}, 'Pode deixar vazio se ainda não criou.')), enviar);
+  f.onsubmit = async (ev) => {
+    ev.preventDefault();
+    enviar.disabled = true;
+    const r = await conta({ acao: 'conta_criar', nome: nome.value, arroba: arroba.value, pais: f.elements.pais.value });
+    enviar.disabled = false;
+    if (!r) return;
+    tela = { nome: 'conta', id: r.app_id };
+    history.replaceState(tela, '');
+    await carregar(true);
+    scrollTo(0, 0);
+  };
+  return [el('button', { className: 'redondo', 'aria-label': 'Voltar', onclick: () => history.back() }, icone('volta')), el('div', { className: 'topo', style: 'margin:0' }, el('h1', { tabIndex: -1 }, 'Nova conta')), el('p', { style: 'padding:8px 4px 0;color:var(--mute)' }, 'O painel monta a lista do que fazer, dia por dia, até ela postar sozinha.'), f];
+}
+
+function telaPosts() {
+  const grupos = { aprovar: dados.posts.filter((p) => p.status === 'aguardando'), agendados: dados.posts.filter((p) => p.status === 'aprovado'), historico: dados.posts.filter((p) => !['aguardando', 'aprovado'].includes(p.status)) };
+  const vazios = { aprovar: ['Tudo aprovado', 'Os posts que esperam seu ok aparecem aqui.'], agendados: ['Nada agendado', 'Os posts prontos para sair aparecem aqui.'], historico: ['Nada nos últimos 14 dias', 'Os posts publicados e recusados aparecem aqui.'] };
+  const nomes = { aprovar: 'Aprovar', agendados: 'Agendados', historico: 'Histórico' };
+  const abas = el('div', { className: 'abas', role: 'tablist' }, ...Object.keys(nomes).map((k) => el('button', { role: 'tab', 'aria-selected': String(k === aba), onclick: () => { aba = k; editando = null; desenhar(); scrollTo(0, 0); } }, nomes[k] + (grupos[k].length && k !== 'historico' ? ` ${grupos[k].length}` : ''))));
+  return [topo('Posts'), abas, ...(grupos[aba].length ? grupos[aba].map(cartao) : [el('div', { className: 'vazio' }, el('h2', {}, vazios[aba][0]), vazios[aba][1])])];
+}
+
+function desenhar() {
+  pronto = true;
+  const p = tela.nome === 'conta' && perfilDe(tela.id);
+  if (tela.nome === 'conta' && !p) tela = { nome: 'contas' };
+  $('#lista').replaceChildren(...(p ? telaConta(p) : tela.nome === 'nova' ? telaNova() : tela.nome === 'posts' ? telaPosts() : telaContas()));
+  const pend = dados.posts.filter((x) => x.status === 'aguardando').length, emPosts = tela.nome === 'posts';
+  const b = (nome, ic, atual, n, vai) => { const x = el('button', { onclick: vai }, icone(ic), nome, n ? el('em', { 'aria-label': `${n} para aprovar` }, String(n)) : null); if (atual) x.setAttribute('aria-current', 'page'); return x; };
+  $('#barra').hidden = tela.nome === 'nova';
+  $('#barra').replaceChildren(el('div', {}, b('Contas', 'contas', !emPosts, 0, () => ir({ nome: 'contas' })), b('Posts', 'posts', emPosts, pend, () => irPosts(pend ? 'aprovar' : 'agendados'))));
+}
+
+function animar(id, muda) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return muda();
+  const liga = () => { const alvo = $('.heroi .selo') || (id && $(`[data-conta="${id}"] .selo`)); if (alvo) alvo.style.viewTransitionName = 'rosto'; return alvo; };
+  const antes = liga();
+  let depois;
+  const t = document.startViewTransition(() => { if (antes) antes.style.viewTransitionName = ''; muda(); depois = liga(); });
+  t.finished.finally(() => { if (depois) depois.style.viewTransitionName = ''; });
+}
+
+function abrir(nova, rolar) {
+  const id = nova.id || tela.id;
+  animar(id, () => {
+    tela = nova; editando = null; desenhar();
+    scrollTo(0, rolar || 0);
+    if (nova.post) document.getElementById('p-' + nova.post)?.scrollIntoView();
+    $('#lista h1')?.focus({ preventScroll: true });
+  });
+}
+function ir(nova) {
+  if (nova.nome === tela.nome && nova.id === tela.id && !nova.post) return scrollTo({ top: 0, behavior: 'smooth' });
+  history.replaceState({ ...tela, y: scrollY }, '');
+  history.pushState(nova, '');
+  abrir(nova);
+}
+const irConta = (id) => ir({ nome: 'conta', id });
+const irPosts = (qual, post) => { aba = qual; ir({ nome: 'posts', post }); };
 
 function entrar(negado) {
-  $('#abas').hidden = true;
+  pronto = false;
+  $('#barra').hidden = true;
   const campo = el('input', { id: 'link', type: 'url', autocomplete: 'off', placeholder: 'https://…', required: true });
   const f = el('form', {}, el('label', {}, 'Link de acesso', campo), el('button', { className: 'main', type: 'submit' }, 'Entrar'));
   f.onsubmit = (ev) => { ev.preventDefault(); chave = campo.value.trim().split('#').pop(); guarda.por(chave); carregar(); };
-  $('#lista').replaceChildren(el('h2', {}, negado ? 'Este link não vale mais' : 'Abra pelo seu link de acesso'), el('p', {}, negado ? 'Peça um link novo e cole aqui.' : 'Cole aqui o link que você recebeu para este aparelho.'), f);
+  $('#lista').replaceChildren(el('div', { className: 'topo', style: 'margin:0' }, el('h1', {}, negado ? 'Este link não vale mais' : 'Abra pelo seu link de acesso')), el('p', { style: 'padding:8px 4px 0;color:var(--mute)' }, negado ? 'Peça um link novo e cole aqui.' : 'Cole aqui o link que você recebeu para este aparelho.'), f);
 }
 
 async function carregar(quieto) {
   if (!chave) return entrar(false);
   const botao = $('#atualizar');
-  botao.disabled = true;
-  try { dados = await api(); if (!(quieto === 'fundo' && editando)) desenhar(); if (!quieto) verAvisos(); }
-  catch (e) {
+  if (botao) { botao.disabled = true; botao.classList.add('gira'); }
+  try {
+    const novos = await api();
+    if (!Array.isArray(novos.perfis)) throw new Error('O painel está sendo atualizado. Tente de novo em alguns minutos.');
+    dados = novos;
+    if (!(quieto === 'fundo' && (editando || tela.nome === 'nova'))) desenhar();
+    if (!quieto) verAvisos();
+  } catch (e) {
     if (e.negado) { chave = ''; guarda.por(''); entrar(true); }
     else if (quieto) avisar(e.message);
-    else $('#lista').replaceChildren(el('div', { className: 'vazio' }, el('h2', {}, 'Não consegui carregar'), e.message));
+    else $('#lista').replaceChildren(el('div', { className: 'vazio' }, el('h2', {}, 'Não consegui carregar'), el('p', {}, e.message), el('button', { className: 'main', style: 'margin-top:20px', onclick: () => carregar() }, 'Tentar de novo')));
   }
-  botao.disabled = false;
+  const depois = $('#atualizar');
+  if (depois) { depois.disabled = false; depois.classList.remove('gira'); }
 }
 
-$('#abas').onclick = (ev) => { const b = ev.target.closest('button'); if (b) trocar(b.dataset.aba); };
-$('#atualizar').onclick = () => carregar(true);
+history.replaceState(tela, '');
+addEventListener('popstate', (ev) => { if (pronto) abrir(ev.state?.nome ? ev.state : { nome: 'contas' }, ev.state?.y); });
 addEventListener('hashchange', () => { const c = chaveDaUrl(); if (c) { chave = c; carregar(); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && chave && !editando && !ocupado) carregar('fundo'); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && chave && pronto && !editando && !ocupado) carregar('fundo'); });
 carregar();
 }
 </script>
