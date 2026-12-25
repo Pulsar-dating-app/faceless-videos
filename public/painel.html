@@ -573,7 +573,7 @@ function telaConta(p) {
   if (i >= 2 && (conectada(p.app_id) || daConta(p.app_id).length)) r.push(parte('Próximos dias', '', el('div', { className: 'agenda' }, ...dias(p, 7).flatMap((d) => (d.posts.length ? d.posts : [null]).map((x) => vaga(p, d, x))))));
   if (p.numeros?.posts) r.push(...numeros(p.numeros, p.apps.fuso));
   const rot = Object.values(p.rotinas || {}).sort((a, b) => a.ordem - b.ordem);
-  if (rot.length) r.push(parte('Rotinas', `Rodam ${p.dono && p.dono !== dados.eu ? `no Mac de ${p.dono}` : 'no seu Mac'}, com o app do Claude aberto.`, el('div', { className: 'folha' }, ...rot.map((x) => el('div', { className: 'rotina' }, el('b', {}, x.titulo), el('span', {}, x.agenda), el('small', {}, x.em ? `Rodou ${quando(x.em, p.apps.fuso)}. ${x.resumo || ''}` : x.faz))))));
+  if (rot.length) r.push(parte('Rotinas', `Rodam ${p.dono && p.dono !== dados.eu ? `no computador de ${p.dono}` : 'no seu computador'}, com o app do Claude aberto.`, el('div', { className: 'folha' }, ...rot.map((x) => el('div', { className: 'rotina' }, el('b', {}, x.titulo), el('span', {}, x.agenda), el('small', {}, x.em ? `Rodou ${quando(x.em, p.apps.fuso)}. ${x.resumo || ''}` : x.faz))))));
   if (i < 4) {
     const antes = tarefas.filter(passo);
     if (antes.length) r.push(parte('Já feito', '', el('ul', { className: 'folha caminho' }, ...antes.map((t) => el('li', { className: 'feita' }, el('span', { className: 'bola' }, icone('check')), el('span', {}, el('b', {}, t.texto), el('span', { className: 'quemfaz' }, t.quem === 'voce' ? 'você' : 'Claude')))))));
@@ -647,7 +647,7 @@ function telaTime() {
 }
 
 async function copiarConvite() {
-  const txt = `${convite.nome}, este é o seu acesso ao painel de posts. Não repasse.\n\n${location.origin}/painel#${convite.chave}\n\nAbra no Safari ou no Chrome do celular. Depois, no Claude do seu Mac, instale o plugin vida-mansa-automacao e digite /comecar.`;
+  const txt = `${convite.nome}, este é o seu acesso ao painel de posts. Não repasse.\n\n${location.origin}/painel#${convite.chave}\n\nAbra no Safari ou no Chrome do celular. Depois, no Claude do seu computador, instale o plugin vida-mansa-automacao e digite /comecar.`;
   try { await navigator.clipboard.writeText(txt); avisar('Convite copiado'); } catch { avisar('Não consegui copiar neste navegador.'); }
 }
 
