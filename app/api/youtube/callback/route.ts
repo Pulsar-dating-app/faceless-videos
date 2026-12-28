@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { AGENDADOR_URL } from '@/lib/agendador';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -10,6 +11,12 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get('code');
   const state = searchParams.get('state');
   const error = searchParams.get('error');
+
+  if (state?.startsWith('agendador.')) {
+    const destino = new URL(`${AGENDADOR_URL}/functions/v1/oauth/retorno/youtube`);
+    destino.search = request.nextUrl.search;
+    return NextResponse.redirect(destino);
+  }
 
   // Handle user cancellation or errors
   if (error) {
